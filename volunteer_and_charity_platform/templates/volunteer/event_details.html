@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="event-details-container">
+        <div class="event-header">
+            <h1>{{ event.title }}</h1>
+            <div class="event-meta">
+                <p><i class="fas fa-calendar-alt"></i> <strong>Time: </strong>{{ event.start_datetime.strftime('%Y-%m-%d %H:%M') }} ~ {{ event.end_datetime.strftime('%Y-%m-%d %H:%M') }}</p>
+                <p><i class="fas fa-map-marker-alt"></i> <strong>Location: </strong>{{ event.location }}</p>
+                <p><i class="fas fa-heart"></i> <strong>Cause: </strong>{{ event.cause }}</p>
+                <p><i class="fas fa-users"></i> <strong>Max volunteers: </strong>{{ event.max_volunteers }} volunteers needed</p>
+                <p><strong>Hosted by: </strong>{{ event.organization_name }}</p>
+                <p><strong>Contact Person: </strong>{{ event.contact_person }}</p>
+                <p><strong>Phone Number: </strong>{{ event.phone_number }}</p>
+                <p><strong>Address: </strong>{{ event.address }}</p>
+                <p><strong>Charity Description: </strong>{{ event.charity_description }}</p>
+                <p><strong>Website: </strong><a href="{{ event.website }}">{{ event.website }}</a></p>
+            </div>
+        </div>
+        
+        <div class="event-content">
+            <h3>Event Description</h3>
+            <p>{{ event.event_description }}</p>
+            
+            <h3>Required Skills</h3>
+            <p>{{ event.skills or 'No specific skills required' }}</p>
+
+            <h3>Existing Resources</h3>
+            {% if resources %}
+                {% for resource in resources %}
+                    <div class="resource-item">
+                        <a href="{{ url_for('download_file', file_path=resource.file_path.replace('\\', '/')) }}" target="_blank">{{ resource.file_path.replace('\\', '/').split('/')[-1] }}</a>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="no-data">No documents.</p>
+            {% endif %}
+            
+            {% if registration %}
+                {% if registration.status == 'approved' %}
+                    <div class="registration-status status-approved">
+                        <h3>Registration Status: Approved</h3>
+                        <p>You are confirmed to participate in this event.</p>
+                    </div>
+                {% elif registration.status == 'pending' %}
+                    <div class="registration-status status-pending">
+                        <h3>Registration Status: Pending Approval</h3>
+                        <p>Your registration is awaiting approval from the organizing charity.</p>
+                    </div>
+                {% elif registration.status == 'rejected' %}
+                    <div class="registration-status status-rejected">
+                        <h3>Registration Status: Rejected</h3>
+                        <p>Your registration for this event has been rejected.</p>
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="registration-form">
+                    <h3>Register for this event</h3>
+                    <form method="POST" action="{{ url_for('volunteer_register_event', event_id=event.event_id) }}">
+                        <input type="hidden" name="from" value="{{ request.args.get('from') }}">
+                        <button type="submit" class="btn">Register</button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+        <a href="{{
+            url_for('home') if request.args.get('from') == 'home'
+            else url_for('volunteer_dashboard') if request.args.get('from') == 'dashboard'
+            else url_for('volunteer_events') if request.args.get('from') == 'events'
+            else url_for('volunteer_my_events') if request.args.get('from') == 'my_events'
+            }}" class="btn-secondary">Back to {{
+                'Home' if request.args.get('from') == 'home'
+                else 'Dashboard' if request.args.get('from') == 'dashboard'
+                else 'Events' if request.args.get('from') == 'events'
+                else 'My Events' if request.args.get('from') == 'my_events'
+            }}
+        </a>
+    </div>
+{% endblock %}

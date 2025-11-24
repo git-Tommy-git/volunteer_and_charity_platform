@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="admin-dashboard">
+        <h2>Admin Dashboard</h2>
+        
+        <div class="stats-cards">
+            <div class="stat-card">
+                <h3>Volunteers</h3>
+                <p>{{ volunteer_count }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>Charities</h3>
+                <p>{{ charity_count }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>Approved Events</h3>
+                <p>{{ approved_event_count }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>Pending Events</h3>
+                <p>{{ pending_event_count }}</p>
+            </div>
+        </div>
+    </div>
+{% endblock %}

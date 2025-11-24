@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <section class="hero">
+        <div class="container">
+            <h2>Welcome to the Volunteer and Charity Platform</h2>
+            <p>Connect volunteers with charitable organizations to make a difference in the community!</p>
+        </div>
+    </section>
+
+    <section class="featured-events">
+        <div class="container">
+            <h2>Featured Opportunities</h2>
+            <div class="event-grid">
+                {% for event in featured_events %}
+                    <div class="event-card">
+                        <h3>{{ event.title }}</h3>
+                        <p><i class="fas fa-calendar-alt"></i> <strong>Time: </strong>{{ event.start_datetime.strftime('%Y-%m-%d %H:%M') }} ~ {{ event.end_datetime.strftime('%Y-%m-%d %H:%M') }}</p>
+                        <p><i class="fas fa-map-marker-alt"></i> <strong>Location: </strong>{{ event.location }}</p>
+                        <p><i class="fas fa-heart"></i> <strong>Cause: </strong>{{ event.cause }}</p>
+                        <p><strong>Hosted by: </strong>{{ event.organization_name }}</p>
+                        <a href="{{ url_for('volunteer_event_details', event_id=event.event_id, from='home') }}" class="btn">View Details</a>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <section class="featured-charities">
+        <div class="container">
+            <h2>Featured Charities</h2>
+            <div class="charity-grid">
+                {% for charity in featured_charities %}
+                    <div class="charity-card">
+                        <h3>{{ charity.organization_name }}</h3>
+                        <p><strong>Contact Person: </strong>{{ charity.contact_person }}</p>
+                        <p><strong>Phone Number: </strong>{{ charity.phone_number }}</p>
+                        <p><strong>Address: </strong>{{ charity.address }}</p>
+                        <p><strong>Description: </strong>{{ charity.description|default('', true)|truncate(100) }}</p>
+                        <p><strong>Website: </strong><a href="{{ charity.website }}">{{ charity.website }}</a></p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+{% endblock %}

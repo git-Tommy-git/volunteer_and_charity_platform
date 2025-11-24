@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="dashboard-container">
+        <div class="profile-card">
+            <h2>My Organization</h2>
+            <div class="profile-details">
+                <p><strong>Name: </strong>{{ profile.organization_name }}</p>
+                <p><strong>Contact Person: </strong>{{ profile.contact_person }}</p>
+                <p><strong>Phone: </strong>{{ profile.phone_number }}</p>
+                <a href="{{ url_for('charity_edit_profile') }}" class="btn">Edit Profile</a>
+            </div>
+        </div>
+
+        <div class="stats-card">
+            <h2>Upcoming Events</h2>
+            {% if upcoming_events %}
+                <div class="event-list">
+                    {% for event in upcoming_events %}
+                        <div class="event-item">
+                            <h3>{{ event.title }}</h3>
+                            <p><i class="fas fa-calendar-alt"></i> <strong>Time: </strong>{{ event.start_datetime.strftime('%Y-%m-%d %H:%M') }} ~ {{ event.end_datetime.strftime('%Y-%m-%d %H:%M') }}</p>
+                            <p><strong>Status: </strong>
+                                {% if event.status == 'pending' %}
+                                    <span class="status-pending">Pending Approval</span>
+                                {% elif event.status == 'approved' %}
+                                    <span class="status-approved">Approved</span>
+                                {% elif event.status == 'rejected' %}
+                                    <span class="status-rejected">Rejected</span>
+                                {% elif event.status == 'completed' %}
+                                    <span class="status-completed">Completed</span>
+                                {% endif %}
+                            </p>
+                            <a href="{{ url_for('charity_edit_event', event_id=event.event_id, from='dashboard') }}" class="btn">Manage</a>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="no-data">No upcoming events. Create your first event <a href="{{ url_for('charity_create_event') }}" style="color:blue">here</a>.</p>
+            {% endif %}
+        </div>
+
+        <div class="stats-card">
+            <h2>Volunteer Sign-ups</h2>
+            {% if volunteer_signups %}
+                <div class="signup-list">
+                    {% for signup in volunteer_signups %}
+                        <div class="signup-item">
+                            <h3>{{ signup.title }}</h3>
+                            <p><strong>Volunteers Signed Up: </strong>{{ signup.volunteers }}/{{ signup.max_volunteers }}</p>
+                            <a href="{{ url_for('charity_edit_event', event_id=signup.event_id, from='dashboard') }}" class="btn">View Details</a>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="no-data">No volunteer sign-ups yet.</p>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

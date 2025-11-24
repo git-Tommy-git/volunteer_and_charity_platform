@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="events-container">
+        <h2>Available Opportunities</h2>
+        
+        <div class="filter-bar">
+            <div class="filter-group">
+                <label for="search-input">Search:</label>
+                <input type="text" id="search-input" placeholder="Search by title or description">
+            </div>
+            
+            <div class="filter-group">
+                <label for="cause-filter">Cause:</label>
+                <select id="cause-filter">
+                    <option value="">All Causes</option>
+                    <option value="education">Education</option>
+                    <option value="environment">Environment</option>
+                    <option value="health">Health</option>
+                    <option value="poverty">Poverty Alleviation</option>
+                    <option value="animals">Animal Welfare</option>
+                    <option value="others">Others</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label for="location-filter">Location:</label>
+                <input type="text" id="location-filter" placeholder="Location">
+            </div>
+            
+            <div class="filter-group">
+                <label for="date-from">Date From:</label>
+                <input type="date" id="date-from" placeholder="yyyy/mm/dd">
+            </div>
+            
+            <div class="filter-group">
+                <label for="date-to">Date To:</label>
+                <input type="date" id="date-to" placeholder="yyyy/mm/dd">
+            </div>
+        </div>
+
+        <button id="apply-filters" class="btn">Apply Filters</button>
+        <button id="reset-filters" class="btn-secondary">Reset</button>
+        
+        <div class="event-grid" id="event-list">
+            {% for event in events %}
+                <div class="event-card">
+                    <h3>{{ event.title }}</h3>
+                    <p><i class="fas fa-calendar-alt"></i> <strong>Time: </strong>{{ event.start_datetime.strftime('%Y-%m-%d %H:%M') }} ~ {{ event.end_datetime.strftime('%Y-%m-%d %H:%M') }}</p>
+                    <p><i class="fas fa-map-marker-alt"></i> <strong>Location: </strong>{{ event.location }}</p>
+                    <p><i class="fas fa-heart"></i> <strong>Cause: </strong>{{ event.cause }}</p>
+                    <p><strong>Hosted by: </strong>{{ event.organization_name }}</p>
+                    <a href="{{ url_for('volunteer_event_details', event_id=event.event_id, from='events')}}" class="btn">View Details</a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        $(document).ready(function() {
+            // Limit the selection range of Date To
+            $('#date-from').change(function() {
+                var dateFrom = $(this).val();
+                if (dateFrom) {
+                    $('#date-to').attr('min', dateFrom);
+                } else {
+                    $('#date-to').removeAttr('min');
+                }
+            });
+
+            // Check if Date To is less than Date From
+            $('#apply-filters').click(function() {
+                var dateFrom = $('#date-from').val();
+                var dateTo = $('#date-to').val();
+
+                if (dateFrom && dateTo && new Date(dateTo) < new Date(dateFrom)) {
+                    alert('Date To must be greater than or equal to Date From');
+                    return false;
+                }
+
+                var query = $('#search-input').val();
+                var cause = $('#cause-filter').val();
+                var location = $('#location-filter').val();
+                var dateFrom = $('#date-from').val();
+                var dateTo = $('#date-to').val();
+                
+                $.ajax({
+                    url: '/api/search_events',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({
+                        query: query,
+                        cause: cause,
+                        location: location,
+                        date_from: dateFrom,
+                        date_to: dateTo
+                    }),
+                    success: function(data) {
+                        var eventList = $('#event-list');
+                        eventList.empty();
+                        
+                        if (data.length === 0) {
+                            eventList.append('<p class="no-data">No events found matching your criteria.</p>');
+                            return;
+                        }
+                        
+                        $.each(data, function(index, event) {
+                            var eventCard = `
+                                <div class="event-card">
+                                    <h3>${event.title}</h3>
+                                    <p><i class="fas fa-calendar-alt"></i>  <strong>Time: </strong>${event.start_datetime} ~ ${event.end_datetime}</p>
+                                    <p><i class="fas fa-map-marker-alt"></i> <strong>Location: </strong>${event.location}</p>
+                                    <p><i class="fas fa-heart"></i> <strong>Cause: </strong>${event.cause}</p>
+                                    <p><strong>Hosted by: </strong>${event.organization_name}</p>
+                                    <a href="/volunteer/event/${event.event_id}" class="btn">View Details</a>
+                                </div>
+                            `;
+                            eventList.append(eventCard);
+                        });
+                    },
+                    error: function() {
+                        $('#event-list').empty().append('<p class="no-data">An error occurred while searching for events.</p>');
+                    }
+                });
+            });
+
+            $('#reset-filters').click(function() {
+                $('#search-input').val('');
+                $('#cause-filter').val('');
+                $('#location-filter').val('');
+                $('#date-from').val('');
+                $('#date-to').val();
+                location.reload();
+            });
+        });
+    </script>
+{% endblock %}

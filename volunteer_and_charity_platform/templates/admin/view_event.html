@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="view-event-container">
+        <h1>Event Details</h1>
+        
+        <div class="event-header">
+            <h2>{{ event.title }}</h2>
+            <div class="event-meta">
+                <p><i class="fas fa-calendar-alt"></i> <strong>Time: </strong>{{ event.start_datetime.strftime('%Y-%m-%d %H:%M') }} ~ {{ event.end_datetime.strftime('%Y-%m-%d %H:%M') }}</p>
+                <p><i class="fas fa-map-marker-alt"></i> <strong>Location: </strong>{{ event.location }}</p>
+                <p><i class="fas fa-heart"></i> <strong>Cause: </strong>{{ event.cause }}</p>
+                <p><strong>Max Volunteers: </strong>{{ event.max_volunteers }}</p>
+                <p><strong>Status: </strong>
+                    {% if event.status == 'pending' %}
+                        <span class="status-pending">Pending Approval</span>
+                    {% elif event.status == 'approved' %}
+                        <span class="status-approved">Approved</span>
+                    {% elif event.status == 'completed' %}
+                        <span class="status-completed">Completed</span>
+                    {% endif %}
+                </p>
+                <p><strong>Hosted by: </strong>{{ event.organization_name }}</p>
+                <p><strong>Contact Person: </strong>{{ event.contact_person }}</p>
+                <p><strong>Phone Number: </strong>{{ event.phone_number }}</p>
+                <p><strong>Address: </strong>{{ event.address }}</p>
+                <p><strong>Charity Description: </strong>{{ event.charity_description }}</p>
+                <p><strong>Website: </strong><a href="{{ event.website }}">{{ event.website }}</a></p>
+            </div>
+        </div>
+        
+        <div class="event-content">
+            <h3>Event Description</h3>
+            <p>{{ event.event_description }}</p>
+            
+            <h3>Required Skills</h3>
+            <p>{{ event.skills or 'No specific skills required' }}</p>
+
+            <h3>Existing Resources</h3>
+            {% if resources %}
+                {% for resource in resources %}
+                    <div class="resource-item">
+                        <a href="{{ url_for('download_file', file_path=resource.file_path.replace('\\', '/')) }}" target="_blank">{{ resource.file_path.replace('\\', '/').split('/')[-1] }}</a>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="no-data">No documents.</p>
+            {% endif %}
+        </div>
+        
+        <div class="event-actions">
+            <a href="{{ url_for('admin_event_approval') }}" class="btn-secondary">Back to Approval List</a>
+            <form method="POST" action="{{ url_for('admin_approve_event', event_id=event.event_id, status='approved') }}" class="inline-form">
+                <button type="submit" class="btn-success">Approve Event</button>
+            </form>
+            <form method="POST" action="{{ url_for('admin_approve_event', event_id=event.event_id, status='rejected') }}" class="inline-form">
+                <button type="submit" class="btn-danger">Reject Event</button>
+            </form>
+        </div>
+    </div>
+{% endblock %}

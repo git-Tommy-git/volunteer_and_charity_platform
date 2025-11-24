@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="manage-events-container">
+        <h2>Manage Events</h2>
+        
+        <div class="events-tabs">
+            <button class="tab-btn active" data-tab="upcoming">Upcoming</button>
+            <button class="tab-btn" data-tab="past">Past</button>
+        </div>
+        
+        <div id="upcoming-tab" class="events-tab active">
+            {% if upcoming_events %}
+                {% for event in upcoming_events %}
+                    <div class="event-item">
+                        <h3>{{ event.title }}</h3>
+                        <p><i class="fas fa-calendar-alt"></i> <strong>Time: </strong>{{ event.start_datetime.strftime('%Y-%m-%d %H:%M') }} ~ {{ event.end_datetime.strftime('%Y-%m-%d %H:%M') }}</p>
+                        <p><strong>Status: </strong>
+                            {% if event.status == 'pending' %}
+                                <span class="status-pending">Pending Approval</span>
+                            {% elif event.status == 'approved' %}
+                                <span class="status-approved">Approved</span>
+                            {% elif event.status == 'rejected' %}
+                                <span class="status-rejected">Rejected</span>
+                            {% elif event.status == 'completed' %}
+                                <span class="status-completed">Completed</span>
+                            {% endif %}
+                        </p>
+                        <div class="event-actions">
+                            <a href="{{ url_for('charity_edit_event', event_id=event.event_id, from='manage_events') }}" class="btn">Edit</a>
+                            <form method="POST" action="{{ url_for('charity_delete_event', event_id=event.event_id) }}" class="inline-form">
+                                <button type="submit" class="btn-danger">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="no-data">No upcoming events yet. Create your first event <a href="{{ url_for('charity_create_event') }}" style="color:blue">here</a>.</p>
+            {% endif %}
+        </div>
+        
+        <div id="past-tab" class="events-tab">
+            {% if past_events %}
+                {% for event in past_events %}
+                    <div class="event-item">
+                        <h3>{{ event.title }}</h3>
+                        <p><i class="fas fa-calendar-alt"></i> <strong>Time: </strong>{{ event.start_datetime.strftime('%Y-%m-%d %H:%M') }} ~ {{ event.end_datetime.strftime('%Y-%m-%d %H:%M') }}</p>
+                        <p><strong>Status: </strong>
+                            {% if event.status == 'pending' %}
+                                <span class="status-pending">Pending Approval</span>
+                            {% elif event.status == 'approved' %}
+                                <span class="status-approved">Approved</span>
+                            {% elif event.status == 'rejected' %}
+                                <span class="status-rejected">Rejected</span>
+                            {% elif event.status == 'completed' %}
+                                <span class="status-completed">Completed</span>
+                            {% endif %}
+                        </p>
+                        <div class="event-actions">
+                            <form method="POST" action="{{ url_for('charity_delete_event', event_id=event.event_id) }}" class="inline-form">
+                                <button type="submit" class="btn-danger">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="no-data">No past events yet.</p>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        $(document).ready(function() {
+            $('.tab-btn').click(function() {
+                var tab = $(this).data('tab');
+                $('.tab-btn').removeClass('active');
+                $(this).addClass('active');
+                $('.events-tab').removeClass('active');
+                $('#' + tab + '-tab').addClass('active');
+            });
+        });
+    </script>
+{% endblock %}

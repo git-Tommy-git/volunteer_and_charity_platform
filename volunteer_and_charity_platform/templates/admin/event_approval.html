@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="event-approval">
+        <h2>Event Approval</h2>
+        
+        {% if pending_events %}
+            <div class="event-list">
+                {% for event in pending_events %}
+                    <div class="event-item">
+                        <h3>{{ event.title }}</h3>
+                        <p><i class="fas fa-calendar-alt"></i> <strong>Time: </strong>{{ event.start_datetime.strftime('%Y-%m-%d %H:%M') }} ~ {{ event.end_datetime.strftime('%Y-%m-%d %H:%M') }}</p>
+                        <p><i class="fas fa-map-marker-alt"></i> <strong>Location: </strong>{{ event.location }}</p>
+                        <p><strong>Hosted by: </strong>{{ event.organization_name }}</p>
+                        <div class="event-actions">
+                            <a href="{{ url_for('admin_view_event', event_id=event.event_id) }}" class="btn">View Details</a>
+                            <form method="POST" action="{{ url_for('admin_approve_event', event_id=event.event_id, status='approved') }}" class="inline-form">
+                                <button type="submit" class="btn-success">Approve</button>
+                            </form>
+                            <form method="POST" action="{{ url_for('admin_approve_event', event_id=event.event_id, status='rejected') }}" class="inline-form">
+                                <button type="submit" class="btn-danger">Reject</button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="no-data">No pending events to review.</p>
+        {% endif %}
+    </div>
+{% endblock %}

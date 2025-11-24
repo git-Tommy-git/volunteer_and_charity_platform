@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="edit-event-container">
+        <div class="event-details">
+            <h2>Edit Event: {{ event.title }}</h2>
+            <form method="POST" action="{{ url_for('charity_edit_event', event_id=event.event_id) }}" enctype="multipart/form-data">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="title">Event Title</label>
+                        <input type="text" id="title" name="title" value="{{ event.title }}" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="cause">Cause</label>
+                        <select id="cause" name="cause" required>
+                            <option value="">Select a cause</option>
+                            <option value="education" {% if event.cause == 'education' %}selected{% endif %}>Education</option>
+                            <option value="environment" {% if event.cause == 'environment' %}selected{% endif %}>Environment</option>
+                            <option value="health" {% if event.cause == 'health' %}selected{% endif %}>Health</option>
+                            <option value="poverty" {% if event.cause == 'poverty' %}selected{% endif %}>Poverty Alleviation</option>
+                            <option value="animals" {% if event.cause == 'animals' %}selected{% endif %}>Animal Welfare</option>
+                            <option value="others" {% if event.cause == 'others' %}selected{% endif %}>Others</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="max_volunteers">Max Volunteers</label>
+                        <input type="number" id="max_volunteers" name="max_volunteers" value="{{ event.max_volunteers }}" min="1" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="location">Location</label>
+                        <input type="text" id="location" name="location" value="{{ event.location }}" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="start_datetime">Start Date & Time</label>
+                        <input type="datetime-local" id="start_datetime" name="start_datetime" value="{{ event.start_datetime.strftime('%Y-%m-%dT%H:%M') }}" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="end_datetime">End Date & Time</label>
+                        <input type="datetime-local" id="end_datetime" name="end_datetime" value="{{ event.end_datetime.strftime('%Y-%m-%dT%H:%M') }}" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" rows="6" required>{{ event.description }}</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="skills">Required Skills</label>
+                    <textarea id="skills" name="skills" rows="4">{{ event.skills or '' }}</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="resources">Upload Resources</label>
+                    <input type="file" id="resources" name="resources" multiple>
+                    <small>
+                        Allowed file types: txt, pdf, png, jpg, jpeg, gif, docx, xlsx, zip.<br>
+                        Max file size: 1GB.<br>
+                        You can select multiple files by holding Ctrl (Windows) or Command (Mac).
+                    </small>
+                </div>
+                
+                <div class="form-actions">
+                    <input type="hidden" name="from" value="{{ request.args.get('from') }}">
+                    <button type="submit" class="btn">Update Event</button>
+                </div>
+            </form>
+
+            <!-- Display existing resources -->
+            <div class="form-group">
+                <label>Existing Resources</label>
+                <div id="existing-resources">
+                    {% if resources %}
+                        {% for resource in resources %}
+                            <div class="resource-item">
+                                <a href="{{ url_for('download_file', file_path=resource.file_path.replace('\\', '/')) }}" target="_blank">{{ resource.file_path.replace('\\', '/').split('/')[-1] }}</a>
+                                <form method="POST" action="{{ url_for('charity_delete_resource', resource_id=resource.resource_id) }}" class="inline-form">
+                                    <input type="hidden" name="from" value="{{ request.args.get('from') }}">
+                                    <button type="submit" class="btn-danger-small">Delete</button>
+                                </form>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="no-data">No documents.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="event-applications">
+            <h2>Volunteer Applications</h2>
+            {% if applications %}
+                <div class="applications-list">
+                    {% for application in applications %}
+                        <div class="application-item">
+                            <h3>{{ application.first_name }} {{ application.last_name }}</h3>
+                            <p><strong>Email: </strong>{{ application.email }}</p>
+                            <p><strong>Phone Number: </strong>{{ application.phone_number }}</p>
+                            <p><strong>Address: </strong>{{ application.address }}</p>
+                            <p><strong>Skills: </strong>{{ application.skills }}</p>
+                            <p><strong>Registration Date: </strong>{{ application.registration_date.strftime('%Y-%m-%d') }}</p>
+                            <p><strong>Account Status: </strong>
+                                {% if application.is_disabled %}
+                                    <span class="status-rejected">Account Disabled by Admin</span>
+                                {% else %}
+                                    <span class="status-approved">Account Active</span>
+                                {% endif %}
+                            </p>
+                            <p><strong>Status: </strong>
+                                {% if application.status == 'pending' %}
+                                    <span class="status-pending">Pending</span>
+                                {% elif application.status == 'approved' %}
+                                    <span class="status-approved">Approved</span>
+                                {% elif application.status == 'rejected' %}
+                                    <span class="status-rejected">Rejected</span>
+                                {% endif %}
+                            </p>
+                            <div class="application-actions">
+                                {% if not application.is_disabled %}
+                                    <form method="POST" action="{{ url_for('charity_approve_application', application_id=application.registration_id, status='approved') }}" class="inline-form">
+                                        <input type="hidden" name="from" value="{{ request.args.get('from') }}">
+                                        <button type="submit" class="btn-success">Approve</button>
+                                    </form>
+                                    <form method="POST" action="{{ url_for('charity_approve_application', application_id=application.registration_id, status='rejected') }}" class="inline-form">
+                                        <input type="hidden" name="from" value="{{ request.args.get('from') }}">
+                                        <button type="submit" class="btn-danger">Reject</button>
+                                    </form>
+                                {% else %}
+                                    <p class="status-rejected">This volunteer's account has been disabled by an administrator and cannot be approved/rejected.</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="no-data">No volunteer applications for this event yet.</p>
+            {% endif %}
+        </div>
+        <a href="{{ 
+            url_for('charity_dashboard') if request.args.get('from') == 'dashboard'
+            else url_for('charity_manage_events') if request.args.get('from') == 'manage_events'
+            }}" class="btn-secondary">Back to {{
+                'Dashboard' if request.args.get('from') == 'dashboard'
+                else 'Manage Events' if request.args.get('from') == 'manage_events'
+            }}
+        </a>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        // File validation
+        document.getElementById('resources').addEventListener('change', function() {
+            const files = this.files;
+            const maxSize = 1024 * 1024 * 1024; // 1GB in bytes
+            const allowedExtensions = ['txt', 'pdf', 'png', 'jpg', 'jpeg', 'gif', 'docx', 'xlsx', 'zip'];
+            let hasError = false;
+            let errorMessage = '';
+
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const fileExtension = file.name.split('.').pop().toLowerCase();
+
+                if (!allowedExtensions.includes(fileExtension)) {
+                    hasError = true;
+                    errorMessage += `File "${file.name}" has an unsupported file type. `;
+                }
+
+                if (file.size > maxSize) {
+                    hasError = true;
+                    errorMessage += `File "${file.name}" exceeds the maximum allowed size of 1GB. `;
+                }
+            }
+
+            if (hasError) {
+                alert(errorMessage);
+                this.value = ''; // Clear the file input
+            }
+        });
+    </script>
+{% endblock %}

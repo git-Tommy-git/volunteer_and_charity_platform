@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="auth-container">
+        <div class="auth-tabs">
+            <button class="tab-btn" data-tab="login">Login</button>
+            <button class="tab-btn active" data-tab="register">Register</button>
+        </div>
+
+        <div id="login-tab" class="auth-form">
+            <h2>Login to your account</h2>
+            <form method="POST" action="{{ url_for('login') }}">
+                <div class="form-group">
+                    <label for="user_name">Username</label>
+                    <input type="text" id="user_name" name="user_name" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn">Login</button>
+                </div>
+            </form>
+            <div style="margin-top: 20px;">
+                <a href="{{ url_for('admin_login') }}" class="btn-secondary">Go to Admin Login</a>
+            </div>
+        </div>
+
+        <div id="register-tab" class="auth-form active">
+            <h2>Create a new account</h2>
+            <form method="POST" action="{{ url_for('register') }}">
+                <div class="form-group">
+                    <label for="user_name">Username</label>
+                    <input type="text" id="user_name" name="user_name" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <div class="form-group">
+                    <label for="password2">Confirm Password</label>
+                    <input type="password" id="password2" name="password2" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="user_type">Account Type</label>
+                    <select id="user_type" name="user_type" required>
+                        <option value="volunteer">Volunteer</option>
+                        <option value="charity">Charity Organization</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn">Register</button>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        $(document).ready(function() {
+            $('.tab-btn').click(function() {
+                var tab = $(this).data('tab');
+                $('.tab-btn').removeClass('active');
+                $(this).addClass('active');
+                $('.auth-form').removeClass('active');
+                $('#' + tab + '-tab').addClass('active');
+            });
+        });
+    </script>
+{% endblock %}

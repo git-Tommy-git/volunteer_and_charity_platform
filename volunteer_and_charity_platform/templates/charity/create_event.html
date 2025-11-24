@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="create-event-container">
+        <h2>Create New Event</h2>
+        <form method="POST" action="{{ url_for('charity_create_event') }}" enctype="multipart/form-data">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="title">Event Title</label>
+                    <input type="text" id="title" name="title" required>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="cause">Cause</label>
+                    <select id="cause" name="cause" required>
+                        <option value="">Select a cause</option>
+                        <option value="education">Education</option>
+                        <option value="environment">Environment</option>
+                        <option value="health">Health</option>
+                        <option value="poverty">Poverty Alleviation</option>
+                        <option value="animals">Animal Welfare</option>
+                        <option value="others">Others</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="max_volunteers">Max Volunteers</label>
+                    <input type="number" id="max_volunteers" name="max_volunteers" min="1" required>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="location">Location</label>
+                    <input type="text" id="location" name="location" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="start_datetime">Start Date & Time</label>
+                    <input type="datetime-local" id="start_datetime" name="start_datetime" placeholder="yyyy/mm/dd" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="end_datetime">End Date & Time</label>
+                    <input type="datetime-local" id="end_datetime" name="end_datetime" placeholder="yyyy/mm/dd" required>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" rows="6" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="skills">Required Skills</label>
+                <textarea id="skills" name="skills" rows="4"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="resources">Upload Resources</label>
+                <input type="file" id="resources" name="resources" multiple>
+                <small>
+                    Allowed file types: txt, pdf, png, jpg, jpeg, gif, docx, xlsx, zip.<br>
+                    Max file size: 1GB.<br>
+                    You can select multiple files by holding Ctrl (Windows) or Command (Mac).
+                </small>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn">Create Event</button>
+            </div>
+        </form>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        $(document).ready(function() {
+            $('#resources').change(function() {
+                var files = this.files;
+                var maxSize = 1 * 1024 * 1024 * 1024; // 1GB in bytes
+                var allowedExtensions = ['txt', 'pdf', 'png', 'jpg', 'jpeg', 'gif', 'docx', 'xlsx', 'zip'];
+                var hasError = false;
+                var errorMessage = '';
+
+                for (var i = 0; i < files.length; i++) {
+                    var file = files[i];
+                    var fileExtension = file.name.split('.').pop().toLowerCase();
+
+                    if (!allowedExtensions.includes(fileExtension)) {
+                        hasError = true;
+                        errorMessage += 'File "' + file.name + '" has an unsupported file type. ';
+                    }
+
+                    if (file.size > maxSize) {
+                        hasError = true;
+                        errorMessage += 'File "' + file.name + '" exceeds the maximum allowed size of 1GB. ';
+                    }
+                }
+
+                if (hasError) {
+                    alert(errorMessage);
+                    $('#resources').val(''); // Clear the file input
+                }
+            });
+        });
+    </script>
+{% endblock %}

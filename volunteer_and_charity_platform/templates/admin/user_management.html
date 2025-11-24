@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="user-management">
+        <h2>User Management</h2>
+        
+        <div class="filter-bar">
+            <div class="filter-group">
+                <label for="search-user">Search:</label>
+                <input type="text" id="search-user" placeholder="Search users">
+            </div>
+            
+            <div class="filter-group">
+                <label for="user-type-filter">User Type:</label>
+                <select id="user-type-filter">
+                    <option value="">All Types</option>
+                    <option value="volunteer">Volunteer</option>
+                    <option value="charity">Charity</option>
+                </select>
+            </div>
+        </div>
+
+        <button id="apply-user-filters" class="btn">Apply Filters</button>
+        <button id="reset-user-filters" class="btn-secondary">Reset</button>
+        
+        <div class="users-list" id="users-list">
+            {% if users %}
+                <table class="user-table">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Volunteer/Charity Name</th>
+                            <th>Email</th>
+                            <th>User Type</th>
+                            <th>Registration Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                            {% if user.user_type != 'admin' %}
+                                <tr>
+                                    <td>{{ user.user_name }}</td>
+                                    <td>
+                                        {% if user.user_type == 'volunteer' %}
+                                            {{ user.first_name }} {{ user.last_name }}
+                                        {% elif user.user_type == 'charity' %}
+                                            {{ user.organization_name }}
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ user.email }}</td>
+                                    <td>{{ user.user_type }}</td>
+                                    <td>{{ user.registration_date.strftime('%Y-%m-%d') }}</td>
+                                    <td>{{ 'Disabled' if user.is_disabled else 'Enabled' }}</td>
+                                    <td>
+                                        {% if user.is_disabled %}
+                                            <form method="POST" action="{{ url_for('admin_approve_user', user_id=user.user_id, status='enable') }}" class="inline-form">
+                                                <button type="submit" class="btn">Enable</button>
+                                            </form>
+                                        {% else %}
+                                            <form method="POST" action="{{ url_for('admin_approve_user', user_id=user.user_id, status='disable') }}" class="inline-form">
+                                                <button type="submit" class="btn-danger">Disable</button>
+                                            </form>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="no-data">No users found.</p>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        $(document).ready(function() {
+            $('#apply-user-filters').click(function() {
+                var search = $('#search-user').val();
+                var userType = $('#user-type-filter').val();
+                
+                $.ajax({
+                    url: '/api/search_users',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({
+                        search: search,
+                        user_type: userType
+                    }),
+                    success: function(data) {
+                        var usersList = $('#users-list');
+                        usersList.empty();
+                        
+                        if (data.length === 0) {
+                            usersList.append('<p class="no-data">No users found matching your criteria.</p>');
+                            return;
+                        }
+                        
+                        var table = `
+                            <table class="user-table">
+                                <thead>
+                                    <tr>
+                                        <th>Username</th>
+                                        <th>Volunteer/Charity Name</th>
+                                        <th>Email</th>
+                                        <th>User Type</th>
+                                        <th>Registration Date</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                        `;
+                        
+                        $.each(data, function(index, user) {
+                            if (user.user_type !== 'admin') {
+                                table += `
+                                    <tr>
+                                        <td>${user.user_name}</td>
+                                        <td>
+                                            ${user.user_type === 'volunteer' ? `${user.first_name} ${user.last_name}` : user.organization_name}
+                                        </td>
+                                        <td>${user.email}</td>
+                                        <td>${user.user_type}</td>
+                                        <td>${user.registration_date}</td>
+                                        <td>${user.is_disabled ? 'Disabled' : 'Enabled'}</td>
+                                        <td>
+
+                                            ${user.is_disabled ? `
+                                                <form method="POST" action="/admin/approve_user/${user.user_id}/enable" class="inline-form">
+                                                    <button type="submit" class="btn">Enable</button>
+                                                </form>
+                                            ` : `
+                                                <form method="POST" action="/admin/approve_user/${user.user_id}/disable" class="inline-form">
+                                                    <button type="submit" class="btn-danger">Disable</button>
+                                                </form>
+                                            `} 
+                                        </td>
+                                    </tr>
+                                `;
+                            }
+                        });
+                        
+                        table += `
+                                </tbody>
+                            </table>
+                        `;
+                        
+                        usersList.append(table);
+                    },
+                    error: function() {
+                        $('#users-list').empty().append('<p class="no-data">An error occurred while searching for users.</p>');
+                    }
+                });
+            });
+            
+            $('#reset-user-filters').click(function() {
+                $('#search-user').val('');
+                $('#user-type-filter').val('');
+                window.location.reload();
+            });
+        });
+    </script>
+{% endblock %}
